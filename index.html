@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Practica el Gènere Gramatical en Català</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 900px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .score {
+            text-align: center;
+            font-size: 1.2em;
+            margin-bottom: 20px;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .drop-zones {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .drop-zone {
+            border: 3px dashed #ccc;
+            border-radius: 15px;
+            padding: 20px;
+            min-height: 200px;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        .drop-zone h2 {
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .drop-zone.masculino h2 {
+            color: #3498db;
+        }
+
+        .drop-zone.femeni h2 {
+            color: #e74c3c;
+        }
+
+        .drop-zone.drag-over {
+            background: #e3f2fd;
+            border-color: #667eea;
+            transform: scale(1.02);
+        }
+
+        .word-bank {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .word-bank h3 {
+            text-align: center;
+            color: #856404;
+            margin-bottom: 15px;
+        }
+
+        .words-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .word {
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            padding: 12px 20px;
+            cursor: move;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            color: #333;
+            user-select: none;
+        }
+
+        .word:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .word.dragging {
+            opacity: 0.5;
+        }
+
+        .word.correct {
+            background: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+            cursor: default;
+        }
+
+        .word.incorrect {
+            background: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+
+        .feedback {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 1.1em;
+            font-weight: bold;
+            min-height: 30px;
+        }
+
+        .feedback.correct {
+            color: #28a745;
+        }
+
+        .feedback.incorrect {
+            color: #dc3545;
+        }
+
+        .reset-btn {
+            display: block;
+            margin: 20px auto 0;
+            padding: 12px 30px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .reset-btn:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .drop-zones {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 1.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Practica el Gènere Gramatical</h1>
+        <p class="subtitle">Arrossega les paraules a la casella correcta</p>
+        
+        <div class="score">
+            Correctes: <span id="correct">0</span> | Incorrectes: <span id="incorrect">0</span>
+        </div>
+
+        <div class="word-bank">
+            <h3>📚 Paraules per classificar</h3>
+            <div class="words-container" id="wordBank"></div>
+        </div>
+
+        <div class="drop-zones">
+            <div class="drop-zone masculino" id="masculino" data-gender="masculino">
+                <h2>🔵 MASCULÍ</h2>
+                <div class="words-container"></div>
+            </div>
+            <div class="drop-zone femeni" id="femeni" data-gender="femeni">
+                <h2>🔴 FEMENÍ</h2>
+                <div class="words-container"></div>
+            </div>
+        </div>
+
+        <div class="feedback" id="feedback"></div>
+
+        <button class="reset-btn" onclick="resetGame()">🔄 Tornar a començar</button>
+    </div>
+
+    <script>
+        // Lista de palabras con sus géneros
+        const words = [
+            { word: "taula", gender: "femeni" },
+            { word: "llibre", gender: "masculino" },
+            { word: "cadira", gender: "femeni" },
+            { word: "cotxe", gender: "masculino" },
+            { word: "casa", gender: "femeni" },
+            { word: "gat", gender: "masculino" },
+            { word: "finestra", gender: "femeni" },
+            { word: "arbre", gender: "masculino" },
+            { word: "porta", gender: "femeni" },
+            { word: "llapis", gender: "masculino" }
+        ];
+
+        let correctCount = 0;
+        let incorrectCount = 0;
+
+        function initGame() {
+            const wordBank = document.getElementById('wordBank');
+            wordBank.innerHTML = '';
+            
+            // Mezclar palabras
+            const shuffled = [...words].sort(() => Math.random() - 0.5);
+            
+            shuffled.forEach((item, index) => {
+                const wordElement = document.createElement('div');
+                wordElement.className = 'word';
+                wordElement.textContent = item.word;
+                wordElement.draggable = true;
+                wordElement.dataset.gender = item.gender;
+                wordElement.dataset.word = item.word;
+                
+                wordElement.addEventListener('dragstart', handleDragStart);
+                wordElement.addEventListener('dragend', handleDragEnd);
+                
+                wordBank.appendChild(wordElement);
+            });
+            
+            // Setup drop zones
+            document.querySelectorAll('.drop-zone').forEach(zone => {
+                zone.addEventListener('dragover', handleDragOver);
+                zone.addEventListener('drop', handleDrop);
+                zone.addEventListener('dragleave', handleDragLeave);
+            });
+        }
+
+        let draggedElement = null;
+
+        function handleDragStart(e) {
+            draggedElement = this;
+            this.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+        }
+
+        function handleDragEnd(e) {
+            this.classList.remove('dragging');
+        }
+
+        function handleDragOver(e) {
+            if (e.preventDefault) {
+                e.preventDefault();
+            }
+            this.classList.add('drag-over');
+            e.dataTransfer.dropEffect = 'move';
+            return false;
+        }
+
+        function handleDragLeave(e) {
+            this.classList.remove('drag-over');
+        }
+
+        function handleDrop(e) {
+            if (e.stopPropagation) {
+                e.stopPropagation();
+            }
+            
+            this.classList.remove('drag-over');
+            
+            if (draggedElement) {
+                const dropZoneGender = this.dataset.gender;
+                const wordGender = draggedElement.dataset.gender;
+                const wordText = draggedElement.dataset.word;
+                const feedback = document.getElementById('feedback');
+                
+                if (dropZoneGender === wordGender) {
+                    // Correcto
+                    draggedElement.classList.add('correct');
+                    draggedElement.draggable = false;
+                    this.querySelector('.words-container').appendChild(draggedElement);
+                    
+                    correctCount++;
+                    document.getElementById('correct').textContent = correctCount;
+                    
+                    feedback.textContent = '✅ Correcte!';
+                    feedback.className = 'feedback correct';
+                } else {
+                    // Incorrecto
+                    draggedElement.classList.add('incorrect');
+                    
+                    incorrectCount++;
+                    document.getElementById('incorrect').textContent = incorrectCount;
+                    
+                    const correctGender = wordGender === 'masculino' ? 'masculí' : 'femení';
+                    feedback.textContent = `❌ Incorrecte! "${wordText}" és ${correctGender}`;
+                    feedback.className = 'feedback incorrect';
+                    
+                    // Volver al banco después de 2 segundos
+                    setTimeout(() => {
+                        draggedElement.classList.remove('incorrect');
+                        document.getElementById('wordBank').appendChild(draggedElement);
+                        feedback.textContent = '';
+                    }, 2000);
+                }
+                
+                // Limpiar feedback después de 3 segundos si es correcto
+                if (dropZoneGender === wordGender) {
+                    setTimeout(() => {
+                        feedback.textContent = '';
+                    }, 3000);
+                }
+            }
+            
+            return false;
+        }
+
+        function resetGame() {
+            correctCount = 0;
+            incorrectCount = 0;
+            document.getElementById('correct').textContent = '0';
+            document.getElementById('incorrect').textContent = '0';
+            document.getElementById('feedback').textContent = '';
+            
+            // Limpiar zonas de drop
+            document.querySelectorAll('.drop-zone .words-container').forEach(container => {
+                container.innerHTML = '';
+            });
+            
+            initGame();
+        }
+
+        // Iniciar el juego al cargar la página
+        initGame();
+    </script>
+</body>
+</html>
